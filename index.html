@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tap</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A minimal tapping game on a black screen. Each tap earns one point and the score is saved in the browser. A simple clicker game.">
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#fff}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+button{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;height:100%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;color:var(--fg);font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:-6px}
+.pop{position:fixed;transform:translate(-50%,-120%);pointer-events:none;font-size:1.25rem;font-weight:600;animation:rise .7s ease-out forwards}
+@keyframes rise{to{opacity:0;transform:translate(-50%,-260%)}}
+@media (prefers-reduced-motion:reduce){@keyframes rise{to{opacity:0}}}
+#wallet{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;font-size:1.5rem;font-weight:600}
+#wallet svg{width:1.4em;height:1.4em}
+</style>
+</head>
+<body>
+<button id="pad" aria-label="Tap to earn a point">
+<span id="wallet" aria-live="polite">
+<svg viewBox="0 0 24 24" role="img" aria-label="P coins" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22V3h5.5a6 6 0 0 1 0 12H5"/><path d="M13.5 6.5 16 9l-2.5 2.5L11 9z" fill="currentColor" stroke="none"/><path d="M5 18.5h6"/></svg>
+<span id="score">0</span></span>
+</button>
+<script>
+// Bump V on every update so progress starts over
+const V='7', KEY='tap-score-'+V;
+const $=id=>document.getElementById(id), out=$('score'), pad=$('pad');
+let score=0, combo=0, timer;
+const load=()=>{try{score=Math.max(score,parseInt(localStorage.getItem(KEY),10)||0);}catch(e){}out.textContent=score};
+const add=(x=innerWidth/2,y=innerHeight/2)=>{load();score++;out.textContent=score;
+combo++;clearTimeout(timer);timer=setTimeout(()=>{combo=0},700);
+const n=document.createElement('span');n.className='pop';n.setAttribute('aria-hidden','true');n.textContent='+'+combo;n.style.left=x+'px';n.style.top=y+'px';pad.appendChild(n);setTimeout(()=>n.remove(),700);
+try{localStorage.setItem(KEY,score)}catch(e){}};
+pad.addEventListener('pointerdown',e=>{if(e.button===0)add(e.clientX,e.clientY)});
+pad.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)add()}});
+addEventListener('storage',load);
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
